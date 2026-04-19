@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>La Ruta Entel Empresas – Scanner QR</title>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+
+  <style>
+    /* ── VARIABLES ── */
+    :root {
+      --orange:      #FF6B00;
+      --orange-dim:  rgba(255,107,0,.18);
+      --orange-glow: rgba(255,107,0,.45);
+      --cyan:        #00CFFF;
+      --cyan-dim:    rgba(0,207,255,.15);
+      --bg:          #04090F;
+      --bg-card:     #090F1A;
+      --bg-card2:    #0D1525;
+      --border:      rgba(255,255,255,.07);
+      --text:        #EFF3FB;
+      --text-muted:  #5A7090;
+      --ok:          #00E8A2;
+      --ok-dim:      rgba(0,232,162,.12);
+      --warn:        #FFBA3B;
+      --warn-dim:    rgba(255,186,59,.12);
+      --err:         #FF4466;
+      --err-dim:     rgba(255,68,102,.12);
+      --r:           14px;
+      --r-sm:        9px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { height: 100%; }
+    body {
+      font-family: 'Barlow', sans-serif;
+      background: var(--bg); color: var(--text);
+      min-height: 100%; overflow-x: hidden;
+      background-image:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(255,107,0,.08) 0%, transparent 70%);
+    }
+
+    /* ── HEADER ── */
+    .hdr {
+      position: sticky; top: 0; z-index: 200;
+      background: rgba(4,9,15,.85);
+      backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hdr-inner {
+      max-width: 620px; margin: 0 auto;
+      padding: 13px 20px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo { display: flex; align-items: center; gap: 10px; }
+    .logo-mark {
+      width: 36px; height: 36px; background: var(--orange);
+      border-radius: 8px; display: grid; place-items: center;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 900; font-size: 18px; color: #fff; letter-spacing: -1px;
+      box-shadow: 0 0 16px var(--orange-glow);
+    }
+    .logo-text { line-height: 1.1; }
+    .logo-entel { display: block; font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 2px; color: #fff; }
+    .logo-sub { display: block; font-size: 10px; letter-spacing: 2.5px; color: var(--text-muted); text-transform: uppercase; }
+    .live-pill {
+      display: flex; align-items: center; gap: 6px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 11px; letter-spacing: 2px;
+      color: var(--orange); text-transform: uppercase;
+      background: var(--orange-dim); border: 1px solid rgba(255,107,0,.3);
+      border-radius: 20px; padding: 5px 13px;
+    }
+    .live-dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--orange);
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+    @keyframes livePulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.3;transform:scale(.65)} }
+
+    /* ── LAYOUT ── */
+    .wrap {
+      max-width: 620px; margin: 0 auto;
+      padding: 22px 16px 70px;
+      display: flex; flex-direction: column; gap: 16px;
+    }
+
+    /* ── SEDE ── */
+    .sede-label { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); text-align: center; margin-bottom: 8px; }
+    .sede-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .sede-btn {
+      padding: 13px 10px; border-radius: var(--r);
+      border: 1px solid var(--border); background: var(--bg-card);
+      color: var(--text-muted); font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 15px; letter-spacing: 2px;
+      cursor: pointer; transition: all .22s;
+      display: flex; align-items: center; justify-content: center; gap: 7px;
+    }
+    .sede-btn.active { background: var(--orange-dim); border-color: var(--orange); color: var(--orange); box-shadow: 0 0 14px var(--orange-glow); }
+
+    /* ── SCAN CARD ── */
+    .scan-card {
+      background: var(--bg-card); border: 1px solid var(--border);
+      border-radius: var(--r); padding: 22px 18px;
+      display: flex; flex-direction: column; gap: 18px;
+      position: relative; overflow: hidden;
+    }
+    .scan-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent 0%, var(--orange) 40%, var(--cyan) 70%, transparent 100%);
+    }
+    .scan-title {
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 900; font-size: 34px; letter-spacing: 6px;
+      text-transform: uppercase; text-align: center;
+      background: linear-gradient(135deg, #fff 30%, var(--orange) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    }
+    .scan-sub { margin-top: 4px; font-size: 12px; color: var(--text-muted); letter-spacing: .5px; text-align: center; }
+
+    /* ── VIEWPORT ── */
+    .cam-wrap {
+      position: relative; width: 100%; max-width: 290px; aspect-ratio: 1;
+      margin: 0 auto; border-radius: var(--r-sm);
+      overflow: hidden; background: #000; border: 1px solid var(--border);
+    }
+    #qrVideo { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .corners { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
+    .c { position: absolute; width: 22px; height: 22px; border-color: var(--orange); border-style: solid; }
+    .c.tl { top:10px; left:10px; border-width:3px 0 0 3px; }
+    .c.tr { top:10px; right:10px; border-width:3px 3px 0 0; }
+    .c.bl { bottom:10px; left:10px; border-width:0 0 3px 3px; }
+    .c.br { bottom:10px; right:10px; border-width:0 3px 3px 0; }
+    .scan-beam {
+      display: none; position: absolute; left: 10px; right: 10px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--orange), var(--cyan), transparent);
+      box-shadow: 0 0 10px var(--orange-glow);
+      animation: beam 2.2s ease-in-out infinite; z-index: 11;
+    }
+    @keyframes beam { 0%{top:10px;opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{top:calc(100% - 12px);opacity:0} }
+
+    .cam-idle {
+      position: absolute; inset: 0; z-index: 30; background: var(--bg-card2);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity .3s;
+    }
+    .cam-idle.gone { opacity: 0; pointer-events: none; }
+    .cam-idle-icon {
+      width: 68px; height: 68px; border-radius: 50%;
+      border: 2px solid rgba(255,107,0,.35); background: var(--orange-dim);
+      display: grid; place-items: center; font-size: 30px;
+    }
+    .cam-idle p { font-size: 12px; color: var(--text-muted); text-align: center; padding: 0 20px; line-height: 1.6; }
+    .cam-idle strong { color: var(--orange); }
+
+    /* ── STATUS ── */
+    .scan-status {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 13px; letter-spacing: 1.5px; font-weight: 600;
+      color: var(--text-muted); min-height: 22px;
+    }
+    .scan-status.live { color: var(--ok); }
+    .scan-status .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+    .scan-status.live .dot { animation: livePulse 1.2s ease-in-out infinite; }
+
+    /* ── BOTONES ── */
+    .ctrl-row { display: flex; gap: 10px; justify-content: center; }
+    .btn-ctrl {
+      padding: 11px 26px; border-radius: 30px;
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700; font-size: 15px; letter-spacing: 1.5px;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 7px; transition: all .2s;
+    }
+    .btn-ctrl.start { background: var(--orange); color: #fff; border: none; box-shadow: 0 0 22px var(--orange-glow); width: 100%; justify-content: center; }
+    .btn-ctrl.start:hover { transform: scale(1.04); }
+    .btn-ctrl.stop { background: var(--bg-card2); color: var(--text-muted); border: 1px solid var(--border); }
+    .btn-ctrl.stop:hover { border-color: var(--err); color: var(--err); }
+
+    /* ── LOADING ── */
+    .overlay-loading {
+      position: fixed; inset: 0; z-index: 900;
+      background: rgba(4,9,15,.75); backdrop-filter: blur(6px);
+      display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+    }
+    .ring {
+      width: 52px; height: 52px; border: 3px solid var(--border);
+      border-top-color: var(--orange); border-radius: 50%;
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .overlay-loading p { font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 14px; letter-spacing: 3px; text-transform: uppercase; color: var(--text-muted); }
+
+    /* ── RESULT CARD ── */
+    .result-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r);
+      padding: 26px 20px; display: none; flex-direction: column; align-items: center; gap: 12px;
+      text-align: center; opacity: 0; transform: translateY(14px);
+      transition: opacity .28s ease, transform .28s ease; position: relative; overflow: hidden;
+    }
+    .result-card.show { display: flex; opacity: 1; transform: translateY(0); }
+    .result-card.r-ok   { border-color: var(--ok);  background: var(--ok-dim); }
+    .result-card.r-dup  { border-color: var(--warn); background: var(--warn-dim); }
+    .result-card.r-miss { border-color: var(--err);  background: var(--err-dim); }
+    .result-card.r-ok::before  { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--ok); }
+    .result-card.r-dup::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--warn); }
+    .result-card.r-miss::before{ content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--err); }
+    .r-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 1px; }
+    .r-sub   { font-size: 13px; color: var(--text-muted); }
+    .r-meta  { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); white-space: pre-line; line-height: 1.7; }
+    .btn-next {
+      margin-top: 4px; padding: 9px 26px; border-radius: 30px;
+      border: 1px solid var(--border); background: var(--bg-card2); color: var(--text);
+      font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 14px; letter-spacing: 1.5px; cursor: pointer;
+    }
+
+    /* ── STATS ── */
+    .stats-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r); padding: 18px 18px 20px; }
+    .stats-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .stats-lbl { font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); }
+    .btn-refresh { padding: 5px 14px; border-radius: 20px; border: 1px solid var(--border); background: transparent; color: var(--cyan); font-size: 12px; cursor: pointer; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: var(--bg-card2); border: 1px solid var(--border); border-radius: var(--r-sm); padding: 14px 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .stat-val { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 30px; color: var(--orange); }
+    .stat-lbl { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-muted); text-align: center; }
+
+    /* ── ADMIN ── */
+    .admin-wrap { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
+    .admin-wrap summary { padding: 14px 18px; list-style: none; cursor: pointer; font-family: 'Barlow Condensed', sans-serif; font-weight: 600; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-muted); user-select: none; }
+    .admin-body { padding: 4px 18px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .admin-note { font-size: 12px; color: var(--warn); }
+    .adm-input { background: var(--bg-card2); border: 1px solid var(--border); border-radius: var(--r-sm); color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 13px; padding: 10px 14px; width: 100%; outline: none; }
+    .adm-input:focus { border-color: var(--orange); }
+    .adm-btn { padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--err); background: var(--err-dim); color: var(--err); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .adm-msg { font-size: 12px; min-height: 16px; }
+    .adm-sep { border: 0; border-top: 1px solid var(--border); margin: 6px 0; }
+    .adm-btn-cyan { padding: 10px; border-radius: var(--r-sm); border: 1px solid var(--cyan); background: var(--cyan-dim); color: var(--cyan); font-family: 'Barlow Condensed', sans-serif; font-weight: 700; font-size: 13px; cursor: pointer; }
+
+    /* ── FOOTER ── */
+    .footer { text-align: center; padding: 20px; font-size: 11px; letter-spacing: 1.5px; color: var(--text-muted); border-top: 1px solid var(--border); }
+
+    @media (max-width: 380px) { .scan-title { font-size: 26px; } .cam-wrap { max-width: 250px; } }
+  </style>
+</head>
+<body>
+
+<div class="overlay-loading" id="loadingOverlay">
+  <div class="ring"></div><p>Verificando...</p>
+</div>
+
+<header class="hdr">
+  <div class="hdr-inner">
+    <div class="logo">
+      <div class="logo-mark">E)</div>
+      <div class="logo-text">
+        <span class="logo-entel">ENTEL</span>
+        <span class="logo-sub">EMPRESAS</span>
+      </div>
+    </div>
+    <div class="live-pill"><span class="live-dot"></span>La Ruta · En Vivo</div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div>
+    <p class="sede-label">Selecciona la sede</p>
+    <div class="sede-row">
+      <button class="sede-btn active" data-sede="ICA" onclick="setSede('ICA')">📍 ICA</button>
+      <button class="sede-btn" data-sede="AQP" onclick="setSede('AQP')">📍 AREQUIPA</button>
+    </div>
+  </div>
+
+  <div class="scan-card">
+    <div>
+      <h1 class="scan-title">SCANNER QR</h1>
+      <p class="scan-sub">Apunta la cámara al código QR del asistente</p>
+    </div>
+
+    <div id="ctrlInicio">
+      <button class="btn-ctrl start" onclick="iniciarScanner()">▶ Iniciar Scanner</button>
+    </div>
+
+    <div class="cam-wrap">
+      <div class="corners">
+        <div class="c tl"></div><div class="c tr"></div>
+        <div class="c bl"></div><div class="c br"></div>
+        <div class="scan-beam" id="scanBeam"></div>
+      </div>
+      <video id="qrVideo" autoplay playsinline muted></video>
+      <div class="cam-idle" id="camIdle">
+        <div class="cam-idle-icon">📷</div>
+        <p><strong>Pulsa Iniciar Scanner</strong><br>para activar la cámara</p>
+      </div>
+    </div>
+
+    <div class="scan-status" id="scanStatus">
+      <span class="dot"></span><span id="scanTxt">Esperando inicio...</span>
+    </div>
+
+    <div class="ctrl-row">
+      <button class="btn-ctrl stop" id="btnStop" onclick="detenerScanner()" style="display:none">⏹ Detener Scanner</button>
+    </div>
+  </div>
+
+  <div class="result-card" id="resultCard">
+    <div class="r-title" id="rTitle"></div>
+    <div class="r-sub" id="rSub"></div>
+    <div class="r-meta" id="rMeta"></div>
+    <button class="btn-next" onclick="limpiarResult()">Siguiente →</button>
+  </div>
+
+  <div class="stats-card">
+    <div class="stats-hdr">
+      <span class="stats-lbl">📊 Estadísticas</span>
+      <button class="btn-refresh" onclick="cargarStats()">↻ Actualizar</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-box"><span class="stat-val" id="st-ica-r">—</span><span class="stat-lbl">ICA Registrados</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-ica-t">—</span><span class="stat-lbl">ICA Total</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-aqp-r">—</span><span class="stat-lbl">AQP Registrados</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-aqp-t">—</span><span class="stat-lbl">AQP Total</span></div>
+    </div>
+  </div>
+
+  <details class="admin-wrap">
+    <summary>🔧 Panel Administrador</summary>
+    <div class="admin-body">
+      <p class="admin-note">⚠️ Solo para uso del administrador</p>
+      <input type="text" id="aCode" placeholder="Código QR a resetear" class="adm-input">
+      <input type="password" id="aPass" placeholder="Contraseña admin" class="adm-input">
+      <button class="adm-btn" onclick="resetearQR()">Resetear QR</button>
+      <p id="aMsg" class="adm-msg"></p>
+    </div>
+  </details>
+</main>
+
+<footer class="footer">La Ruta Entel Empresas · Sistema de Registro · 2025</footer>
+
+<script>
+  // ══════════════════════════════════════════════════════
+  // ⚠️ REEMPLAZA ESTA URL CON LA DE TU WEB APP DE GAS
+  // ══════════════════════════════════════════════════════
+  const GAS_URL = 'https://script.google.com/a/~/macros/s/AKfycbwHCauUHpkglpPQ4qAts87JgafTjprH3rEjqcVYcnihpQZphmO1cTC7cyhAWA0FKA4P/exec';
+
+  const SND = {
+    ok:  'https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3',
+    dup: 'https://assets.mixkit.co/active_storage/sfx/209/209-preview.mp3',
+    err: 'https://assets.mixkit.co/active_storage/sfx/270/270-preview.mp3'
+  };
+
+  let sede = 'ICA', stream = null, scanLoop = null;
+  let activo = false, busy = false, lastCode = null, cooldown = null;
+  const canvas = document.createElement('canvas');
+  const ctx    = canvas.getContext('2d', { willReadFrequently: true });
+
+  function setSede(s) {
+    sede = s;
+    document.querySelectorAll('.sede-btn').forEach(b => b.classList.toggle('active', b.dataset.sede === s));
+  }
+
+  async function iniciarScanner() {
+    if (activo) return;
+    setStatus(false, 'Solicitando cámara...');
+
+    const constraints = [
+      { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 720 } } },
+      { video: { facingMode: 'environment' } },
+      { video: true }
+    ];
+
+    let mediaStream = null;
+    for (const c of constraints) {
+      try { mediaStream = await navigator.mediaDevices.getUserMedia(c); break; }
+      catch(e) { console.warn('Constraint fallida:', e.message); }
+    }
+
+    if (!mediaStream) {
+      setStatus(false, 'Sin acceso a cámara');
+      mostrarErrorCamara();
+      return;
+    }
+
+    stream = mediaStream;
+    const video = document.getElementById('qrVideo');
+    video.srcObject = stream;
+    await new Promise(r => { video.onloadedmetadata = () => { video.play(); r(); }; });
+
+    activo = true;
+    document.getElementById('camIdle').classList.add('gone');
+    document.getElementById('ctrlInicio').style.display = 'none';
+    document.getElementById('btnStop').style.display    = 'inline-flex';
+    document.getElementById('scanBeam').style.display   = 'block';
+    setStatus(true, 'Escaneando...');
+    scanearFrame();
+  }
+
+  function scanearFrame() {
+    if (!activo) return;
+    const video = document.getElementById('qrVideo');
+    if (video.readyState >= 2) {
+      canvas.width  = video.videoWidth;
+      canvas.height = video.videoHeight;
+      ctx.drawImage(video, 0, 0);
+      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const result = jsQR(imageData.data, imageData.width, imageData.height, { inversionAttempts: 'dontInvert' });
+      if (result && result.data) onQRDetectado(result.data);
+    }
+    scanLoop = requestAnimationFrame(scanearFrame);
+  }
+
+  function detenerScanner() {
+    activo = false;
+    if (scanLoop) { cancelAnimationFrame(scanLoop); scanLoop = null; }
+    if (stream)   { stream.getTracks().forEach(t => t.stop()); stream = null; }
+    document.getElementById('qrVideo').srcObject = null;
+    busy = false; lastCode = null;
+    clearTimeout(cooldown); cooldown = null;
+    document.getElementById('camIdle').innerHTML =
+      '<div class="cam-idle-icon">📷</div><p><strong>Pulsa Iniciar Scanner</strong><br>para activar la cámara</p>';
+    document.getElementById('camIdle').classList.remove('gone');
+    document.getElementById('ctrlInicio').style.display = 'block';
+    document.getElementById('btnStop').style.display    = 'none';
+    document.getElementById('scanBeam').style.display   = 'none';
+    setStatus(false, 'Detenido');
+  }
+
+  function onQRDetectado(text) {
+    if (busy || (text === lastCode && cooldown)) return;
+    busy = true; lastCode = text;
+    if (navigator.vibrate) navigator.vibrate(70);
+    setLoading(true);
+    setStatus(true, 'Verificando...');
+
+    fetch(GAS_URL + '?action=verificar&codigo=' + encodeURIComponent(text) + '&sheet=' + sede)
+      .then(r => r.json())
+      .then(onVerOK)
+      .catch(onVerErr);
+  }
+
+  function onVerOK(res) {
+    setLoading(false); busy = false;
+    setStatus(true, 'Escaneando...');
+    switch (res.status) {
+      case 'ok':
+        playSound('ok');
+        if (navigator.vibrate) navigator.vibrate([70,40,70]);
+        showResult('ok', '✅ Bienvenido al evento', 'Sede: ' + res.sheet, res.codigo + '\n' + res.timestamp);
+        setTimeout(limpiarResult, 5000);
+        break;
+      case 'duplicate':
+        playSound('dup');
+        if (navigator.vibrate) navigator.vibrate([300,100,300,100,300]);
+        showResult('dup', '⚠️ QR ya registrado', 'Este QR ya fue usado · Sede: ' + res.sheet, res.codigo + '\n' + res.timestamp);
+        break;
+      case 'not_found':
+        playSound('err');
+        if (navigator.vibrate) navigator.vibrate(500);
+        showResult('err', '❌ Código no encontrado', 'No existe en la base de datos', res.codigo || '');
+        break;
+      default:
+        playSound('err');
+        showResult('err', '⚠️ Error', res.message || 'Error desconocido', '');
+    }
+    clearTimeout(cooldown);
+    cooldown = setTimeout(() => { lastCode = null; cooldown = null; }, 4000);
+    cargarStats();
+  }
+
+  function onVerErr(err) {
+    setLoading(false); busy = false;
+    setStatus(true, 'Escaneando...');
+    playSound('err');
+    showResult('err', '⚠️ Error de conexión', 'No se pudo verificar. Revisa el internet.', '');
+  }
+
+  function mostrarErrorCamara() {
+    document.getElementById('camIdle').innerHTML =
+      '<div class="cam-idle-icon">⚠️</div>' +
+      '<p style="color:var(--err);font-size:11px;padding:0 10px;text-align:center;line-height:1.8">' +
+      '<strong>Cámara bloqueada</strong><br><br>' +
+      'Haz clic en el 🔒 o 📷 de la barra del navegador<br>' +
+      '→ <strong style="color:var(--orange)">Cámara → Permitir</strong><br>' +
+      'y recarga la página.</p>' +
+      '<button class="btn-ctrl start" onclick="location.reload()" style="font-size:13px;padding:9px 20px;margin-top:8px">↻ Recargar</button>';
+  }
+
+  function showResult(type, title, sub, meta) {
+    const card = document.getElementById('resultCard');
+    const MAP = { ok:'r-ok', dup:'r-dup', err:'r-miss' };
+    card.className = 'result-card';
+    void card.offsetWidth;
+    document.getElementById('rTitle').textContent = title;
+    document.getElementById('rSub').textContent   = sub;
+    document.getElementById('rMeta').textContent  = meta;
+    card.classList.add(MAP[type] || 'r-miss', 'show');
+    setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'nearest' }), 60);
+  }
+  function limpiarResult() {
+    const card = document.getElementById('resultCard');
+    card.classList.remove('show');
+    setTimeout(() => { card.className = 'result-card'; }, 300);
+  }
+  function setLoading(on) { document.getElementById('loadingOverlay').style.display = on ? 'flex' : 'none'; }
+  function setStatus(on, txt) {
+    document.getElementById('scanStatus').className = 'scan-status' + (on ? ' live' : '');
+    document.getElementById('scanTxt').textContent = txt;
+  }
+  function playSound(key) {
+    try { const a = new Audio(SND[key]); a.volume = 0.85; a.play().catch(() => {}); } catch(e) {}
+  }
+
+  function cargarStats() {
+    fetch(GAS_URL + '?action=stats')
+      .then(r => r.json())
+      .then(function(s) {
+        if (!s || s.error) return;
+        const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v ?? '—'; };
+        set('st-ica-r', (s.ICA||{}).registrados);
+        set('st-ica-t', (s.ICA||{}).total);
+        set('st-aqp-r', (s.AQP||{}).registrados);
+        set('st-aqp-t', (s.AQP||{}).total);
+      }).catch(() => {});
+  }
+
+  function resetearQR() {
+    const codigo = document.getElementById('aCode').value.trim();
+    const pass   = document.getElementById('aPass').value;
+    const msg    = document.getElementById('aMsg');
+    if (!codigo || !pass) { msg.textContent = 'Completa ambos campos.'; msg.style.color = 'var(--err)'; return; }
+    msg.textContent = 'Procesando...'; msg.style.color = 'var(--warn)';
+    fetch(GAS_URL + '?action=reset&codigo=' + encodeURIComponent(codigo) + '&password=' + encodeURIComponent(pass))
+      .then(r => r.json())
+      .then(res => { msg.textContent = res.message; msg.style.color = res.status === 'ok' ? 'var(--ok)' : 'var(--err)'; })
+      .catch(() => { msg.textContent = 'Error de conexión'; msg.style.color = 'var(--err)'; });
+  }
+
+  window.addEventListener('load', function() {
+    cargarStats();
+    setInterval(cargarStats, 60000);
+  });
+</script>
+</body>
+</html>
