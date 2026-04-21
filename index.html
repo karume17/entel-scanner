@@ -343,9 +343,9 @@
   const GAS_URL = 'https://script.google.com/a/~/macros/s/AKfycbwHCauUHpkglpPQ4qAts87JgafTjprH3rEjqcVYcnihpQZphmO1cTC7cyhAWA0FKA4P/exec';
 
   const SND = {
-    ok:  'https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3',
-    dup: 'https://assets.mixkit.co/active_storage/sfx/209/209-preview.mp3',
-    err: 'https://assets.mixkit.co/active_storage/sfx/270/270-preview.mp3'
+    ok:  'https://ff693chcgtja30w6.public.blob.vercel-storage.com/QR_Effect_Accepted-I4GqSbkpoRGidfmr8wPqKebT6Xagrt.mp3',
+    dup: 'https://ff693chcgtja30w6.public.blob.vercel-storage.com/QR_Effect_AlgoAndaMal-8HS2tUR1dUpSdMeH2UpJjNrk71Sxnz.mp3',
+    err: 'https://ff693chcgtja30w6.public.blob.vercel-storage.com/QR_Effect_Error-LiQrAxNTdZD9Icig0n5bCkTT6tH9Jc.mp3'
   };
 
   let sede = 'ICA', stream = null, scanLoop = null;
@@ -437,34 +437,55 @@
       .catch(onVerErr);
   }
 
-  function onVerOK(res) {
-    setLoading(false); busy = false;
-    setStatus(true, 'Escaneando...');
-    switch (res.status) {
-      case 'ok':
-        playSound('ok');
-        if (navigator.vibrate) navigator.vibrate([70,40,70]);
-        showResult('ok', '✅ Bienvenido al evento', 'Sede: ' + res.sheet, res.codigo + '\n' + res.timestamp);
-        setTimeout(limpiarResult, 5000);
-        break;
-      case 'duplicate':
-        playSound('dup');
-        if (navigator.vibrate) navigator.vibrate([300,100,300,100,300]);
-        showResult('dup', '⚠️ QR ya registrado', 'Este QR ya fue usado · Sede: ' + res.sheet, res.codigo + '\n' + res.timestamp);
-        break;
-      case 'not_found':
-        playSound('err');
-        if (navigator.vibrate) navigator.vibrate(500);
-        showResult('err', '❌ Código no encontrado', 'No existe en la base de datos', res.codigo || '');
-        break;
-      default:
-        playSound('err');
-        showResult('err', '⚠️ Error', res.message || 'Error desconocido', '');
-    }
-    clearTimeout(cooldown);
-    cooldown = setTimeout(() => { lastCode = null; cooldown = null; }, 4000);
-    cargarStats();
+function onVerOK(res) {
+  setLoading(false); busy = false;
+  setStatus(true, 'Escaneando...');
+
+  switch (res.status) {
+    case 'ok':
+      playSound('ok');
+      if (navigator.vibrate) navigator.vibrate([70,40,70]);
+      showResult('ok',
+        '✅ Bienvenido al evento',
+        (res.nombre  ? '👤 ' + res.nombre  + '\n' : '') +
+        (res.empresa ? '🏢 ' + res.empresa + '\n' : '') +
+        '📍 Sede: ' + res.sheet,
+        res.timestamp
+      );
+      // ← Sin setTimeout: se queda hasta que el operador pulse "Siguiente"
+      break;
+
+    case 'duplicate':
+      playSound('dup');
+      if (navigator.vibrate) navigator.vibrate([300,100,300,100,300]);
+      showResult('dup',
+        '⚠️ QR ya registrado',
+        (res.nombre  ? '👤 ' + res.nombre  + '\n' : '') +
+        (res.empresa ? '🏢 ' + res.empresa + '\n' : '') +
+        '📍 Sede: ' + res.sheet,
+        res.timestamp
+      );
+      break;
+
+    case 'not_found':
+      playSound('err');
+      if (navigator.vibrate) navigator.vibrate(500);
+      showResult('err',
+        '❌ Código no encontrado',
+        'No existe en la base de datos',
+        res.codigo || ''
+      );
+      break;
+
+    default:
+      playSound('err');
+      showResult('err', '⚠️ Error', res.message || 'Error desconocido', '');
   }
+
+  clearTimeout(cooldown);
+  cooldown = setTimeout(() => { lastCode = null; cooldown = null; }, 4000);
+  cargarStats();
+}
 
   function onVerErr(err) {
     setLoading(false); busy = false;
