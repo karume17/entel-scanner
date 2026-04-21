@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>La Ruta Entel Empresas – Scanner QR</title>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;600;700;800;900&family=Barlow:wght@400;500;600&family=JetBra  ins+Mono:wght@400;700&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
 
   <style>
@@ -431,7 +431,7 @@
     setLoading(true);
     setStatus(true, 'Verificando...');
 
-    fetch(GAS_URL + '?action=verificar&codigo=' + encodeURIComponent(text) + '&sheet=' + sede)
+    fetch(GAS_URL + '?action=verificar&codigo=' + encodeURIComponent(text) + '&sheet=' + sede + '&v=2')
       .then(r => r.json())
       .then(onVerOK)
       .catch(onVerErr);
@@ -511,7 +511,7 @@ function onVerOK(res) {
     card.className = 'result-card';
     void card.offsetWidth;
     document.getElementById('rTitle').textContent = title;
-    document.getElementById('rSub').textContent   = sub;
+    document.getElementById('rSub').innerHTML = sub.replace(/\n/g, '<br>');
     document.getElementById('rMeta').textContent  = meta;
     card.classList.add(MAP[type] || 'r-miss', 'show');
     setTimeout(() => card.scrollIntoView({ behavior:'smooth', block:'nearest' }), 60);
