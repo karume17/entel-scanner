@@ -206,7 +206,7 @@
     .result-card.r-dup::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--warn); }
     .result-card.r-miss::before{ content:''; position:absolute; top:0; left:0; right:0; height:2px; background: var(--err); }
     .r-title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 1px; }
-    .r-sub   { font-size: 13px; color: var(--text-muted); }
+    .r-sub { font-size: 13px; color: var(--text-muted); white-space: pre-line; }
     .r-meta  { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--text-muted); white-space: pre-line; line-height: 1.7; }
     .btn-next {
       margin-top: 4px; padding: 9px 26px; border-radius: 30px;
@@ -447,8 +447,8 @@ function onVerOK(res) {
       if (navigator.vibrate) navigator.vibrate([70,40,70]);
       showResult('ok',
         '✅ Bienvenido al evento',
-        (res.nombre  ? '👤 ' + res.nombre  + '\n' : '') +
-        (res.empresa ? '🏢 ' + res.empresa + '\n' : '') +
+        '👤 ' + (res.nombre  || '—') + '\n' +
+        '🏢 ' + (res.empresa || '—') + '\n' +
         '📍 Sede: ' + res.sheet,
         res.timestamp
       );
