@@ -265,8 +265,8 @@
   <div>
     <p class="sede-label">Selecciona la sede</p>
     <div class="sede-row">
-      <button class="sede-btn active" data-sede="ICA" onclick="setSede('ICA')">📍 ICA</button>
-      <button class="sede-btn" data-sede="AQP" onclick="setSede('AQP')">📍 AREQUIPA</button>
+      <button class="sede-btn active" data-sede="TRUJILLO" onclick="setSede('TRUJILLO')">📍 TRUJILLO</button>
+      <button class="sede-btn" data-sede="PIURA" onclick="setSede('PIURA')">📍 PIURA</button>
     </div>
   </div>
 
@@ -315,10 +315,10 @@
       <button class="btn-refresh" onclick="cargarStats()">↻ Actualizar</button>
     </div>
     <div class="stats-grid">
-      <div class="stat-box"><span class="stat-val" id="st-ica-r">—</span><span class="stat-lbl">ICA Registrados</span></div>
-      <div class="stat-box"><span class="stat-val" id="st-ica-t">—</span><span class="stat-lbl">ICA Total</span></div>
-      <div class="stat-box"><span class="stat-val" id="st-aqp-r">—</span><span class="stat-lbl">AQP Registrados</span></div>
-      <div class="stat-box"><span class="stat-val" id="st-aqp-t">—</span><span class="stat-lbl">AQP Total</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-trujillo-r">—</span><span class="stat-lbl">TRUJILLO Registrados</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-trujillo-t">—</span><span class="stat-lbl">TRUJILLO Total</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-piura-r">—</span><span class="stat-lbl">PIURA Registrados</span></div>
+      <div class="stat-box"><span class="stat-val" id="st-piura-t">—</span><span class="stat-lbl">PIURA Total</span></div>
     </div>
   </div>
 
@@ -334,7 +334,7 @@
   </details>
 </main>
 
-<footer class="footer">La Ruta Entel Empresas · Sistema de Registro · 2025</footer>
+<footer class="footer">La Ruta Entel Empresas · Sistema de Registro · 2026</footer>
 
 <script>
   // ══════════════════════════════════════════════════════
@@ -348,7 +348,7 @@
     err: 'https://ff693chcgtja30w6.public.blob.vercel-storage.com/QR_Effect_Error-LiQrAxNTdZD9Icig0n5bCkTT6tH9Jc.mp3'
   };
 
-  let sede = 'ICA', stream = null, scanLoop = null;
+  let sede = 'TRUJILLO', stream = null, scanLoop = null;
   let activo = false, busy = false, lastCode = null, cooldown = null;
   const canvas = document.createElement('canvas');
   const ctx    = canvas.getContext('2d', { willReadFrequently: true });
@@ -536,10 +536,10 @@ function onVerOK(res) {
       .then(function(s) {
         if (!s || s.error) return;
         const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v ?? '—'; };
-        set('st-ica-r', (s.ICA||{}).registrados);
-        set('st-ica-t', (s.ICA||{}).total);
-        set('st-aqp-r', (s.AQP||{}).registrados);
-        set('st-aqp-t', (s.AQP||{}).total);
+        set('st-trujillo-r', (s.TRUJILLO||{}).registrados);
+        set('st-trujillo-t', (s.TRUJILLO||{}).total);
+        set('st-piura-r', (s.PIURA||{}).registrados);
+        set('st-piura-t', (s.PIURA||{}).total);
       }).catch(() => {});
   }
 
